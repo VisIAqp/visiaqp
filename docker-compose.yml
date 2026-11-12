@@ -1,0 +1,93 @@
+name: visiaqp
+
+x-backend: &backend
+  image: visiaqp-api:local
+  build: ./visiaqp-api
+  env_file: ./visiaqp-api/.env
+  environment:
+    DATABASE_HOST: db
+    DATABASE_PORT: "3306"
+    DEBUG: "false"
+  init: true
+
+x-backend-service: &backend-service
+  <<: *backend
+  restart: unless-stopped
+  depends_on:
+    migraciones:
+      condition: service_completed_successfully
+
+services:
+  db:
+    image: mysql:9.7.2
+    container_name: visiaqp-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: "${DB_ROOT_PASSWORD:?Define DB_ROOT_PASSWORD en el archivo .env}"
+      MYSQL_DATABASE: visiaqp
+    ports:
+      - "127.0.0.1:3306:3306"
+    volumes:
+      - visiaqp_db_data:/var/lib/mysql
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    healthcheck:
+      test: ["CMD-SHELL", "mysql --protocol=TCP -h 127.0.0.1 -u root -p\"$${MYSQL_ROOT_PASSWORD}\" -D visiaqp -e 'SELECT 1'"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  db_test:
+    profiles: ["test"]
+    image: mysql:9.7.2
+    container_name: visiaqp-db-test
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: "${DB_ROOT_PASSWORD:?Define DB_ROOT_PASSWORD en el archivo .env}"
+      MYSQL_DATABASE: visiaqp_test
+    ports:
+      - "127.0.0.1:3307:3306"
+    volumes:
+      - visiaqp_db_test_data:/var/lib/mysql
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p\"$${MYSQL_ROOT_PASSWORD}\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  migraciones:
+    <<: *backend
+    command: ["python", "-m", "alembic", "upgrade", "head"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    <<: *backend-service
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health', timeout=3).close()"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  pronostico:
+    <<: *backend-service
+    command: ["python", "-m", "scripts.pronostico", "generar", "--continuo"]
+
+  entrenamiento:
+    <<: *backend-service
+    command: ["python", "-m", "scripts.pronostico", "entrenar-pendientes", "--continuo"]
+
+  frontend:
+    build: ./visiaqp-client
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${VISIAQP_PORT:-8080}:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  visiaqp_db_data:
+  visiaqp_db_test_data:

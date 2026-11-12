@@ -1,0 +1,23 @@
+# Repositorios independientes (se gestionan por separado)
+visiaqp-ai/
+visiaqp-api/
+visiaqp-client/
+
+# Variables de entorno (ignora secretos reales, pero SÍ sube la plantilla)
+.env
+.env.*
+!.env.template
+
+# Datos persistentes de base de datos local (pero SÍ sube db/init/)
+db/data/
+db/pgdata/
+db/mysql/
+*.sqlite
+*.sqlite3
+*.db
+
+# Archivos del Sistema Operativo y Editores
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
