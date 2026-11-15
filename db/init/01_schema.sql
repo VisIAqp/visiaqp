@@ -1,6 +1,6 @@
 -- VisIAqp: esquema actualizado para MySQL 8.0.16 o superior
--- Incluye ocupacion, actividad multicamara, indices de metricas, clima, calendario y pronosticos.
--- Revision Alembic: e287f0ad6841.
+-- Incluye ocupacion, actividad multicamara, indices de metricas, clima, calendario, pronosticos y recalculo persistente de indicadores.
+-- Revision Alembic: 3c1f421d8f40.
 -- INSTALACION NUEVA: ejecutar solo en una base vacia.
 -- No es un script de actualizacion de una base existente.
 -- No elimina tablas ni datos; fallara si las tablas ya existen.
@@ -261,6 +261,16 @@ CREATE TABLE `pronostico_ocupacion` (
   FOREIGN KEY (`id_camara`) REFERENCES `camara` (`id_camara`) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
+-- recalculo_indicador
+CREATE TABLE `recalculo_indicador` (
+  `id_resultado` int NOT NULL,
+  `disponible_desde` datetime NOT NULL,
+  `intentos` int NOT NULL DEFAULT '0',
+  PRIMARY KEY (`id_resultado`),
+  KEY `ix_recalculo_indicador_disponible` (`disponible_desde`, `id_resultado`),
+  FOREIGN KEY (`id_resultado`) REFERENCES `resultado_deteccion` (`id_resultado`) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
 -- alembic_version
 CREATE TABLE `alembic_version` (
   `version_num` varchar(32) NOT NULL,
@@ -290,4 +300,4 @@ INSERT INTO umbral_concentracion (id_zona, umbral_medio, umbral_alto) VALUES
 -- Los usuarios se crean desde la API (el password_hash debe generarse con bcrypt).
 
 -- Control de migraciones: la estructura anterior incorpora esta revision.
-INSERT INTO alembic_version (version_num) VALUES ('e287f0ad6841');
+INSERT INTO alembic_version (version_num) VALUES ('3c1f421d8f40');
