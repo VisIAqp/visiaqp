@@ -17,12 +17,16 @@ SET @demo_firma_captura = 'PEGAR_AQUI_LA_FIRMA_ACTUAL_DE_LA_CAMARA_1';
 
 DELIMITER $$
 DROP PROCEDURE IF EXISTS demo_ocupacion_camara_1_20261113$$
-CREATE PROCEDURE demo_ocupacion_camara_1_20261113(IN p_firma VARCHAR(255))
+-- Las columnas de procesamiento usan utf8mb4_0900_ai_ci, aunque la base
+-- tenga utf8mb4_unicode_ci como valor predeterminado para las rutinas.
+CREATE PROCEDURE demo_ocupacion_camara_1_20261113(
+    IN p_firma VARCHAR(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci
+)
 principal: BEGIN
     DECLARE v_zona INT;
     DECLARE v_proceso INT;
     DECLARE v_existentes INT DEFAULT 0;
-    DECLARE v_firma VARCHAR(64);
+    DECLARE v_firma VARCHAR(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
     DECLARE v_cantidad INT;
     DECLARE v_indice INT DEFAULT 0;
     DECLARE v_promedio DECIMAL(12,4);
@@ -31,7 +35,8 @@ principal: BEGIN
     DECLARE v_fin DATETIME;
     DECLARE v_desde DATETIME DEFAULT '2026-11-13 00:00:00';
     DECLARE v_hasta DATETIME DEFAULT '2026-11-18 00:00:00';
-    DECLARE v_marca VARCHAR(255) DEFAULT 'demo-sintetico://camara/1/2026-11-13_2026-11-18/v1';
+    DECLARE v_marca VARCHAR(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci
+        DEFAULT 'demo-sintetico://camara/1/2026-11-13_2026-11-18/v1';
     DECLARE v_lock INT DEFAULT 0;
     DECLARE EXIT HANDLER FOR SQLEXCEPTION
     BEGIN
