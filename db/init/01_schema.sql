@@ -283,10 +283,25 @@ INSERT INTO rol (nombre, descripcion) VALUES
   ('Analista',      'Carga material, ejecuta analisis, consulta indicadores y reportes');
 
 INSERT INTO zona (nombre, descripcion, ubicacion, pais, latitud, longitud) VALUES
-  ('Plaza de Armas', 'Zona comercial y turistica de alta afluencia', 'Arequipa, Peru', 'PE', -16.3988, -71.5369);
+  ('Plaza de Armas', 'Zona comercial y turistica de alta afluencia', 'Arequipa, Peru', 'PE', -16.3988, -71.5369),
+  ('Plaza Espana', 'Zona recreativa de media y alta afluencia', 'Arequipa, Peru', 'PE', -16.3988, -71.5312);
 
 INSERT INTO camara (id_zona, nombre, url_stream, tipo, zone_polygon) VALUES
-  (1, 'Zona de Prueba', 'http://192.168.0.105:8080/video', 'fija',
+  (1, 'Camara 1', 'rtsp://127.0.0.1:8554/camara1', 'fija',
+   JSON_ARRAY(
+     JSON_ARRAY(0.05, 0.10),
+     JSON_ARRAY(0.95, 0.10),
+     JSON_ARRAY(0.95, 0.95),
+     JSON_ARRAY(0.05, 0.95)
+   )),
+   (2, 'Camara 2', 'rtsp://127.0.0.1:8554/camara2', 'fija',
+   JSON_ARRAY(
+     JSON_ARRAY(0.05, 0.10),
+     JSON_ARRAY(0.95, 0.10),
+     JSON_ARRAY(0.95, 0.95),
+     JSON_ARRAY(0.05, 0.95)
+   )),
+   (2, 'Camara 3', 'rtsp://127.0.0.1:8554/camara3', 'fija',
    JSON_ARRAY(
      JSON_ARRAY(0.05, 0.10),
      JSON_ARRAY(0.95, 0.10),
@@ -295,7 +310,8 @@ INSERT INTO camara (id_zona, nombre, url_stream, tipo, zone_polygon) VALUES
    ));
 
 INSERT INTO umbral_concentracion (id_zona, umbral_medio, umbral_alto) VALUES
-  (1, 10, 30);
+  (1, 10, 30),
+  (2, 10, 30);
 
 -- Los usuarios se crean desde la API (el password_hash debe generarse con bcrypt).
 
