@@ -1,6 +1,6 @@
 -- VisIAqp: esquema actualizado para MySQL 8.0.16 o superior
 -- Incluye ocupacion, actividad multicamara, indices de metricas, clima, calendario, pronosticos y recalculo persistente de indicadores.
--- Revision Alembic: 3c1f421d8f40.
+-- Revision Alembic: 76f43de1c0a8.
 -- INSTALACION NUEVA: ejecutar solo en una base vacia.
 -- No es un script de actualizacion de una base existente.
 -- No elimina tablas ni datos; fallara si las tablas ya existen.
@@ -89,6 +89,7 @@ CREATE TABLE `procesamiento` (
   `fecha_fin_proceso` datetime DEFAULT NULL,
   `estado` enum('pendiente','procesando','completado','error') NOT NULL DEFAULT 'pendiente',
   `mensaje_error` text,
+  `codigo_error` varchar(32) DEFAULT NULL,
   `fecha_registro` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `ultima_actividad` datetime DEFAULT NULL,
   `ultima_muestra` datetime DEFAULT NULL,
@@ -316,4 +317,4 @@ INSERT INTO umbral_concentracion (id_zona, umbral_medio, umbral_alto) VALUES
 -- Los usuarios se crean desde la API (el password_hash debe generarse con bcrypt).
 
 -- Control de migraciones: la estructura anterior incorpora esta revision.
-INSERT INTO alembic_version (version_num) VALUES ('3c1f421d8f40');
+INSERT INTO alembic_version (version_num) VALUES ('76f43de1c0a8');
