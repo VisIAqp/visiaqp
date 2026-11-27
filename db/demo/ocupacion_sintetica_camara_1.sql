@@ -13,7 +13,7 @@
 -- El generador de pronosticos debe estar activo.
 
 USE visiaqp;
-SET @demo_firma_captura = '1cc5647a2b94829925c1e89161c7541c2f25d32c926790f8210d19643adf1de6';
+SET @demo_firma_captura = 'PEGAR_AQUI_LA_FIRMA_ACTUAL_DE_LA_CAMARA_1';
 
 DELIMITER $$
 DROP PROCEDURE IF EXISTS demo_ocupacion_camara_1_20261113$$
