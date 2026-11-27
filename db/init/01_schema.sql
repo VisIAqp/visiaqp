@@ -62,6 +62,7 @@ CREATE TABLE `camara` (
   `id_zona` int NOT NULL,
   `nombre` varchar(100) NOT NULL,
   `url_stream` varchar(255) NOT NULL,
+  `ruta_video_en_vivo` varchar(255) DEFAULT NULL,
   `tipo` enum('fija','movil') NOT NULL DEFAULT 'fija',
   `estado` enum('activa','inactiva','mantenimiento') NOT NULL DEFAULT 'activa',
   `intervalo_muestreo_seg` int NOT NULL DEFAULT '60',
@@ -287,22 +288,22 @@ INSERT INTO zona (nombre, descripcion, ubicacion, pais, latitud, longitud) VALUE
   ('Plaza de Armas', 'Zona comercial y turistica de alta afluencia', 'Arequipa, Peru', 'PE', -16.3988, -71.5369),
   ('Plaza Espana', 'Zona recreativa de media y alta afluencia', 'Arequipa, Peru', 'PE', -16.3988, -71.5312);
 
-INSERT INTO camara (id_zona, nombre, url_stream, tipo, zone_polygon) VALUES
-  (1, 'Camara 1', 'rtsp://127.0.0.1:8554/camara1', 'fija',
+INSERT INTO camara (id_zona, nombre, url_stream, ruta_video_en_vivo, tipo, zone_polygon) VALUES
+  (1, 'Camara 1', 'rtsp://127.0.0.1:8554/camara1', 'camara1', 'fija',
    JSON_ARRAY(
      JSON_ARRAY(0.05, 0.10),
      JSON_ARRAY(0.95, 0.10),
      JSON_ARRAY(0.95, 0.95),
      JSON_ARRAY(0.05, 0.95)
    )),
-   (2, 'Camara 2', 'rtsp://127.0.0.1:8554/camara2', 'fija',
+  (2, 'Camara 2', 'rtsp://127.0.0.1:8554/camara2', 'camara2', 'fija',
    JSON_ARRAY(
      JSON_ARRAY(0.05, 0.10),
      JSON_ARRAY(0.95, 0.10),
      JSON_ARRAY(0.95, 0.95),
      JSON_ARRAY(0.05, 0.95)
    )),
-   (2, 'Camara 3', 'rtsp://127.0.0.1:8554/camara3', 'fija',
+  (2, 'Camara 3', 'rtsp://127.0.0.1:8554/camara3', 'camara3', 'fija',
    JSON_ARRAY(
      JSON_ARRAY(0.05, 0.10),
      JSON_ARRAY(0.95, 0.10),
@@ -317,4 +318,4 @@ INSERT INTO umbral_concentracion (id_zona, umbral_medio, umbral_alto) VALUES
 -- Los usuarios se crean desde la API (el password_hash debe generarse con bcrypt).
 
 -- Control de migraciones: la estructura anterior incorpora esta revision.
-INSERT INTO alembic_version (version_num) VALUES ('76f43de1c0a8');
+INSERT INTO alembic_version (version_num) VALUES ('b5f2c84e619a');
