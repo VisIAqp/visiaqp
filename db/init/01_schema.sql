@@ -66,6 +66,7 @@ CREATE TABLE `camara` (
   `tipo` enum('fija','movil') NOT NULL DEFAULT 'fija',
   `estado` enum('activa','inactiva','mantenimiento') NOT NULL DEFAULT 'activa',
   `intervalo_muestreo_seg` int NOT NULL DEFAULT '60',
+  `umbral_confianza` double DEFAULT NULL,
   `zone_polygon` json DEFAULT NULL,
   `ultima_conexion` datetime DEFAULT NULL,
   `fecha_registro` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -74,7 +75,8 @@ CREATE TABLE `camara` (
   KEY `idx_camara_zona` (`id_zona`),
   KEY `idx_camara_estado` (`estado`),
   CONSTRAINT `fk_camara_zona` FOREIGN KEY (`id_zona`) REFERENCES `zona` (`id_zona`) ON DELETE RESTRICT ON UPDATE CASCADE,
-  CONSTRAINT `ck_camara_intervalo` CHECK ((`intervalo_muestreo_seg` > 0))
+  CONSTRAINT `ck_camara_intervalo` CHECK ((`intervalo_muestreo_seg` > 0)),
+  CONSTRAINT `ck_camara_umbral_confianza` CHECK (`umbral_confianza` > 0 AND `umbral_confianza` <= 1)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- procesamiento
@@ -318,4 +320,4 @@ INSERT INTO umbral_concentracion (id_zona, umbral_medio, umbral_alto) VALUES
 -- Los usuarios se crean desde la API (el password_hash debe generarse con bcrypt).
 
 -- Control de migraciones: la estructura anterior incorpora esta revision.
-INSERT INTO alembic_version (version_num) VALUES ('b5f2c84e619a');
+INSERT INTO alembic_version (version_num) VALUES ('2d4b6f809c31');
